@@ -1,0 +1,207 @@
+{
+  "sections": [
+    {
+      "id": "public",
+      "index": "01",
+      "title": "Public",
+      "subtitle": "Domains, TLS, and the outside world.",
+      "services": [
+        {
+          "name": "Photos",
+          "app": "Immich · photo & video library",
+          "icon": "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/immich.svg",
+          "primary": "https://photos.samuelp.ing",
+          "addresses": [
+            {
+              "kind": "public",
+              "url": "https://photos.samuelp.ing",
+              "display": "photos.samuelp.ing"
+            }
+          ]
+        },
+        {
+          "name": "Documents",
+          "app": "Paperless-ngx · paperless archive",
+          "icon": "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/paperlessngx.svg",
+          "primary": "https://docs.samuelp.ing",
+          "addresses": [
+            {
+              "kind": "public",
+              "url": "https://docs.samuelp.ing",
+              "display": "docs.samuelp.ing"
+            }
+          ]
+        },
+        {
+          "name": "Budget",
+          "app": "Actual Budget · envelope budgeting",
+          "icon": "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/actualbudget.svg",
+          "primary": "https://budget.samuelp.ing",
+          "addresses": [
+            {
+              "kind": "public",
+              "url": "https://budget.samuelp.ing",
+              "display": "budget.samuelp.ing"
+            }
+          ]
+        },
+        {
+          "name": "Stirling PDF",
+          "app": "PDF toolkit",
+          "icon": "https://cdn.jsdelivr.net/npm/@mdi/svg@latest/svg/file-pdf-box.svg",
+          "primary": "https://pdf.samuelp.ing",
+          "addresses": [
+            {
+              "kind": "public",
+              "url": "https://pdf.samuelp.ing",
+              "display": "pdf.samuelp.ing"
+            }
+          ]
+        },
+        {
+          "name": "Warranties",
+          "app": "Warranty & receipt tracker",
+          "icon": "https://cdn.jsdelivr.net/npm/@mdi/svg@latest/svg/file-document-outline.svg",
+          "primary": "https://warranties.samuelp.ing",
+          "addresses": [
+            {
+              "kind": "public",
+              "url": "https://warranties.samuelp.ing",
+              "display": "warranties.samuelp.ing"
+            }
+          ]
+        },
+        {
+          "name": "Umami",
+          "app": "Privacy-first analytics",
+          "icon": "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/umami.svg",
+          "primary": "https://stats.samuelp.ing",
+          "addresses": [
+            {
+              "kind": "public",
+              "url": "https://stats.samuelp.ing",
+              "display": "stats.samuelp.ing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lan",
+      "index": "02",
+      "title": "LAN only",
+      "subtitle": "Home network or VPN. Never exposed to the internet.",
+      "services": [
+        {
+          "name": "Proxmox VE",
+          "app": "Hypervisor · node pve",
+          "icon": "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/proxmox.svg",
+          "primary": "https://192.168.0.4:8006",
+          "featured": true,
+          "badge": "HOST",
+          "addresses": [
+            {
+              "kind": "ip",
+              "url": "https://192.168.0.4:8006",
+              "display": "192.168.0.4:8006"
+            }
+          ]
+        },
+        {
+          "name": "Proxmox Backup",
+          "app": "Proxmox Backup Server",
+          "icon": "https://cdn.jsdelivr.net/npm/@mdi/svg@latest/svg/backup-restore.svg",
+          "primary": "https://192.168.0.33:8007",
+          "badge": "BACKUP",
+          "addresses": [
+            {
+              "kind": "ip",
+              "url": "https://192.168.0.33:8007",
+              "display": "192.168.0.33:8007"
+            }
+          ]
+        },
+        {
+          "name": "Pi-hole",
+          "app": "DNS sinkhole & ad blocking",
+          "icon": "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/pihole.svg",
+          "primary": "http://pi.hole/",
+          "badge": "DNS",
+          "addresses": [
+            {
+              "kind": "lan",
+              "url": "http://pi.hole/",
+              "display": "pi.hole"
+            }
+          ]
+        },
+        {
+          "name": "Nginx Proxy Manager",
+          "app": "Ingress & TLS termination",
+          "icon": "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/nginxproxymanager.svg",
+          "primary": "http://ngin.x/",
+          "badge": "EDGE",
+          "addresses": [
+            {
+              "kind": "lan",
+              "url": "http://ngin.x/",
+              "display": "ngin.x"
+            }
+          ]
+        },
+        {
+          "name": "BookStack",
+          "app": "Documentation & runbooks",
+          "icon": "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/bookstack.svg",
+          "primary": "http://book.stack/",
+          "addresses": [
+            {
+              "kind": "lan",
+              "url": "http://book.stack/",
+              "display": "book.stack"
+            }
+          ]
+        },
+        {
+          "name": "Change Detection",
+          "app": "Website change watcher",
+          "icon": "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/changedetection.svg",
+          "primary": "http://change.detection/",
+          "addresses": [
+            {
+              "kind": "lan",
+              "url": "http://change.detection/",
+              "display": "change.detection"
+            }
+          ]
+        },
+        {
+          "name": "Credit Card Points",
+          "app": "Points & card tracker",
+          "icon": "https://cdn.jsdelivr.net/npm/@mdi/svg@latest/svg/credit-card-outline.svg",
+          "primary": "http://192.168.0.35:3000",
+          "addresses": [
+            {
+              "kind": "ip",
+              "url": "http://192.168.0.35:3000",
+              "display": "192.168.0.35:3000"
+            }
+          ]
+        },
+        {
+          "name": "Strava Stats",
+          "app": "Activity analytics",
+          "icon": "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/strava.svg",
+          "primary": "http://strava.stats/",
+          "addresses": [
+            {
+              "kind": "lan",
+              "url": "http://strava.stats/",
+              "display": "strava.stats"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

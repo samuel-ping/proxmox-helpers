@@ -1,0 +1,543 @@
+server:
+  port: ${GLANCE_PORT}
+  assets-path: ${GLANCE_ASSETS_PATH}
+  proxied: true
+
+# Uncomment after generating a secret and password hash:
+#   docker run --rm glanceapp/glance secret:make
+#   docker run --rm glanceapp/glance password:hash 'your-password'
+#
+# auth:
+#   secret-key: <generated-secret>
+#   users:
+#     sam:
+#       password-hash: <generated-password-hash>
+
+theme:
+  background-color: 170 23 15
+  primary-color: 122 37 84
+  positive-color: 122 37 84
+  negative-color: 32 62 68
+  contrast-multiplier: 1.05
+  text-saturation-multiplier: 0.65
+  custom-css-file: /assets/custom.css
+  disable-picker: true
+
+branding:
+  logo-text: "sp"
+  app-name: "homelab · samuelp.ing"
+  favicon-url: /assets/favicon.svg
+  app-background-color: "#1e302d"
+  custom-footer: |
+    <div class="hb-footer">
+      <span>samuelp.ing <span class="hb-footer-slash">/</span> homelab</span>
+      <span class="hb-footer-sep"></span>
+      <a href="https://github.com/glanceapp/glance" target="_blank" rel="noreferrer">Powered by Glance</a>
+    </div>
+
+pages:
+  - name: Home
+    width: wide
+    columns:
+      - size: full
+        widgets:
+          - type: custom-api
+            title: Services
+            hide-header: true
+            frameless: true
+            cache: 1m
+            url: http://localhost:${GLANCE_PORT}/assets/services.json
+            template: |
+              {{ $sections := .JSON.Array "sections" }}
+              <div class="hb-home">
+                <section class="hb-hero">
+                  <div class="hb-hero-copy">
+                    <div class="hb-kicker"><span class="hb-live"></span> samuelp.ing / homelab</div>
+                    <h1>Welcome home<span class="hb-accent">.</span></h1>
+                    <p>Public apps, LAN-only tools, and the box that runs them all — in one place.</p>
+                    <div class="hb-hero-stats">
+                      {{ range $section := $sections }}
+                      <a class="hb-stat" href="#{{ $section.String "id" }}">
+                        <strong>{{ len ($section.Array "services") }}</strong>
+                        <span>{{ $section.String "title" }}</span>
+                      </a>
+                      {{ end }}
+                    </div>
+                  </div>
+                  <div class="hb-hero-side">
+                    <a class="hb-pve" href="${PVE_URL}" target="_blank" rel="noreferrer">
+                      <span class="hb-pve-icon" style="--hb-icon: url('https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/proxmox.svg')"></span>
+                      <span class="hb-pve-copy">
+                        <small>HYPERVISOR</small>
+                        <strong>Proxmox VE</strong>
+                        <span>${PVE_DISPLAY}</span>
+                      </span>
+                      <span class="hb-pve-arrow">↗</span>
+                    </a>
+                    <div class="hb-hero-note">
+                      <span class="hb-dot"></span>
+                      <span>Live PVE &amp; LXC metrics in the metrics panel</span>
+                    </div>
+                  </div>
+                </section>
+
+                {{ range $section := $sections }}
+                <section class="hb-section hb-section-{{ $section.String "id" }}" id="{{ $section.String "id" }}">
+                  <header class="hb-section-head">
+                    <span class="hb-section-index">{{ $section.String "index" }}</span>
+                    <div class="hb-section-copy">
+                      <h2>{{ $section.String "title" }}</h2>
+                      <p>{{ $section.String "subtitle" }}</p>
+                    </div>
+                    <span class="hb-section-count">{{ len ($section.Array "services") }} services</span>
+                  </header>
+                  <div class="hb-grid">
+                    {{ range $service := $section.Array "services" }}
+                    <article class="hb-card{{ if $service.Bool "featured" }} hb-card-featured{{ end }}">
+                      <a class="hb-card-main" href="{{ $service.String "primary" }}" target="_blank" rel="noreferrer">
+                        <span class="hb-icon" style="--hb-icon: url('{{ $service.String "icon" }}')"></span>
+                        <span class="hb-card-name">
+                          <strong>{{ $service.String "name" }}</strong>
+                          <small>{{ $service.String "app" }}</small>
+                        </span>
+                        {{ if $service.Exists "badge" }}<span class="hb-badge">{{ $service.String "badge" }}</span>{{ end }}
+                        <span class="hb-card-arrow">↗</span>
+                      </a>
+                      <div class="hb-addrs">
+                        {{ range $addr := $service.Array "addresses" }}
+                        <a class="hb-addr hb-addr-{{ $addr.String "kind" }}" href="{{ $addr.String "url" }}" target="_blank" rel="noreferrer">
+                          <span class="hb-addr-kind">{{ $addr.String "kind" }}</span>
+                          <span class="hb-addr-value">{{ $addr.String "display" }}</span>
+                        </a>
+                        {{ end }}
+                      </div>
+                    </article>
+                    {{ end }}
+                  </div>
+                </section>
+                {{ end }}
+              </div>
+
+          - type: custom-api
+            title: PVE storage
+            title-url: ${PVE_URL}
+            cache: 1m
+            url: ${PVE_URL}/api2/json/cluster/resources
+            allow-insecure: true
+            headers:
+              Accept: application/json
+              Authorization: PVEAPIToken=${PVE_TOKEN}
+            template: |
+              {{ if eq .Response.StatusCode 200 }}
+                {{ $storage := .JSON.Array "data.#(type==\"storage\")#" }}
+                {{ $sorted := sortByFloat "disk" "desc" $storage }}
+                <div class="hb-storage-list">
+                  {{ range $store := $sorted }}
+                  {{ if gt ($store.Float "maxdisk") 0.0 }}
+                  {{ $pct := mul (div ($store.Float "disk") ($store.Float "maxdisk")) 100 | toInt }}
+                  <div class="hb-storage">
+                    <div class="hb-storage-head">
+                      <span><strong>{{ $store.String "storage" }}</strong><small>{{ $store.String "node" }}</small></span>
+                      <span>{{ printf "%.1f" (div ($store.Float "disk") 1073741824) }} / {{ printf "%.1f" (div ($store.Float "maxdisk") 1073741824) }} GB</span>
+                    </div>
+                    <div class="hb-bar{{ if ge $pct 80 }} hb-bar-hot{{ end }}"><span style="--percent: {{ $pct }}"></span></div>
+                  </div>
+                  {{ end }}
+                  {{ end }}
+                </div>
+              {{ else }}
+                <div class="hb-error">PVE API: {{ .Response.Status }}</div>
+              {{ end }}
+
+          - type: custom-api
+            title: Backups
+            title-url: ${PBS_URL}
+            cache: 5m
+            url: ${PBS_URL}/api2/json/status/datastore-usage
+            allow-insecure: true
+            headers:
+              Accept: application/json
+              Authorization: PBSAPIToken=${PBS_TOKEN}
+            template: |
+              {{ if eq .Response.StatusCode 200 }}
+                <div class="hb-storage-list">
+                  {{ range .JSON.Array "data" }}
+                  {{ $pct := 0 }}
+                  {{ if gt (.Float "total") 0.0 }}{{ $pct = mul (div (.Float "used") (.Float "total")) 100 | toInt }}{{ end }}
+                  <div class="hb-storage">
+                    <div class="hb-storage-head">
+                      <span><strong>{{ .String "store" }}</strong><small>PBS datastore</small></span>
+                      <span>{{ printf "%.1f" (div (.Float "used") 1073741824) }} / {{ printf "%.1f" (div (.Float "total") 1073741824) }} GB</span>
+                    </div>
+                    <div class="hb-bar{{ if ge $pct 80 }} hb-bar-hot{{ end }}"><span style="--percent: {{ $pct }}"></span></div>
+                  </div>
+                  {{ end }}
+                </div>
+              {{ else }}
+                <div class="hb-error">PBS API: {{ .Response.Status }}</div>
+              {{ end }}
+
+          - type: monitor
+            title: Public uptime
+            cache: 1m
+            sites:
+              - title: Photos
+                url: https://photos.samuelp.ing
+                icon: si:immich
+              - title: Documents
+                url: https://docs.samuelp.ing
+                icon: si:paperlessngx
+              - title: Budget
+                url: https://budget.samuelp.ing
+                icon: si:actualbudget
+              - title: Stirling PDF
+                url: https://pdf.samuelp.ing
+                icon: mdi:file-pdf-box
+              - title: Warranties
+                url: https://warranties.samuelp.ing
+                icon: mdi:file-document-outline
+              - title: Umami
+                url: https://stats.samuelp.ing
+                icon: si:umami
+
+      - size: small
+        widgets:
+          - type: search
+            hide-header: true
+            search-engine: duckduckgo
+            bangs:
+              - title: GitHub
+                shortcut: "!gh"
+                url: https://github.com/search?q={QUERY}
+              - title: YouTube
+                shortcut: "!yt"
+                url: https://www.youtube.com/results?search_query={QUERY}
+
+          - type: clock
+            title: Now
+            hour-format: 24h
+
+          - type: custom-api
+            title: Proxmox VE
+            title-url: ${PVE_URL}
+            cache: 30s
+            url: ${PVE_URL}/api2/json/nodes
+            allow-insecure: true
+            headers:
+              Accept: application/json
+              Authorization: PVEAPIToken=${PVE_TOKEN}
+            template: |
+              {{ if eq .Response.StatusCode 200 }}
+                {{ range .JSON.Array "data" }}
+                <div class="hb-pve-widget">
+                  <div class="hb-pve-top">
+                    <div class="hb-pve-status">
+                      <span class="hb-status{{ if eq (.String "status") "online" }} hb-status-on{{ else }} hb-status-off{{ end }}"></span>
+                      <span class="hb-pve-node">{{ .String "node" }}</span>
+                    </div>
+                    {{ $uptime := .Int "uptime" }}
+                    {{ $days := div $uptime 86400 }}
+                    {{ $hours := div (mod $uptime 86400) 3600 }}
+                    <span class="hb-pve-uptime">up {{ if ge $days 1 }}{{ $days }}d {{ end }}{{ $hours }}h</span>
+                  </div>
+                  <div class="hb-metric">
+                    <div class="hb-metric-label"><span>CPU</span><strong>{{ mul (.Float "cpu") 100 | toInt }}%</strong></div>
+                    <div class="hb-bar{{ if ge (mul (.Float "cpu") 100 | toInt) 80 }} hb-bar-hot{{ end }}"><span style="--percent: {{ mul (.Float "cpu") 100 | toInt }}"></span></div>
+                    <div class="hb-metric-sub">{{ .Int "maxcpu" }} cores</div>
+                  </div>
+                  <div class="hb-metric">
+                    <div class="hb-metric-label"><span>RAM</span><strong>{{ printf "%.1f" (div (.Float "mem") 1073741824) }} / {{ div (.Float "maxmem") 1073741824 | toInt }} GB</strong></div>
+                    <div class="hb-bar{{ if ge (mul (div (.Float "mem") (.Float "maxmem")) 100 | toInt) 80 }} hb-bar-hot{{ end }}"><span style="--percent: {{ mul (div (.Float "mem") (.Float "maxmem")) 100 | toInt }}"></span></div>
+                  </div>
+                  <div class="hb-metric">
+                    <div class="hb-metric-label"><span>ROOT</span><strong>{{ div (.Float "disk") 1073741824 | toInt }} / {{ div (.Float "maxdisk") 1073741824 | toInt }} GB</strong></div>
+                    <div class="hb-bar{{ if ge (mul (div (.Float "disk") (.Float "maxdisk")) 100 | toInt) 80 }} hb-bar-hot{{ end }}"><span style="--percent: {{ mul (div (.Float "disk") (.Float "maxdisk")) 100 | toInt }}"></span></div>
+                  </div>
+                  <div class="hb-pve-foot">
+                    <span>{{ .Int "maxcpu" }} vCPU</span>
+                    <span>{{ div (.Float "maxmem") 1073741824 | toInt }} GB RAM</span>
+                    <a href="${PVE_URL}" target="_blank" rel="noreferrer">Open ↗</a>
+                  </div>
+                </div>
+                {{ end }}
+              {{ else }}
+                <div class="hb-error">PVE API: {{ .Response.Status }}</div>
+              {{ end }}
+
+          - type: custom-api
+            title: LXC load
+            title-url: ${PVE_URL}
+            cache: 30s
+            url: ${PVE_URL}/api2/json/cluster/resources
+            allow-insecure: true
+            headers:
+              Accept: application/json
+              Authorization: PVEAPIToken=${PVE_TOKEN}
+            template: |
+              {{ if eq .Response.StatusCode 200 }}
+                {{ $lxcs := .JSON.Array "data.#(type==\"lxc\")#|#(status==\"running\")#|#(template==0)#" }}
+                {{ $sorted := sortByFloat "cpu" "desc" $lxcs }}
+                {{ if eq (len $sorted) 0 }}
+                  <div class="hb-empty">No running LXC containers found.</div>
+                {{ else }}
+                <div class="hb-lxc-widget">
+                  <div class="hb-lxc-meta"><span>{{ len $sorted }} running</span><span>sorted by CPU</span></div>
+                  <ul class="list hb-lxc-list collapsible-container" data-collapse-after="6">
+                  {{ range $i, $lxc := $sorted }}
+                    {{ if lt $i 16 }}
+                    {{ $cpu := mul ($lxc.Float "cpu") 100 | toInt }}
+                    {{ $ram := 0 }}
+                    {{ if gt ($lxc.Float "maxmem") 0.0 }}{{ $ram = mul (div ($lxc.Float "mem") ($lxc.Float "maxmem")) 100 | toInt }}{{ end }}
+                    <li class="hb-lxc">
+                      <div class="hb-lxc-head">
+                        <span class="hb-lxc-name">{{ $lxc.String "name" }}</span>
+                        <span class="hb-lxc-id">{{ $lxc.Int "vmid" }}</span>
+                        {{ if or (ge $cpu 80) (ge $ram 80) }}<span class="hb-hot">HOT</span>{{ end }}
+                      </div>
+                      <div class="hb-lxc-bars">
+                        <div class="hb-lxc-bar">
+                          <span class="hb-lxc-label">CPU</span>
+                          <div class="hb-bar{{ if ge $cpu 80 }} hb-bar-hot{{ end }}"><span style="--percent: {{ $cpu }}"></span></div>
+                          <strong>{{ $cpu }}%</strong>
+                        </div>
+                        <div class="hb-lxc-bar">
+                          <span class="hb-lxc-label">RAM</span>
+                          <div class="hb-bar{{ if ge $ram 80 }} hb-bar-hot{{ end }}"><span style="--percent: {{ $ram }}"></span></div>
+                          <strong>{{ $ram }}%</strong>
+                        </div>
+                      </div>
+                    </li>
+                    {{ end }}
+                  {{ end }}
+                  </ul>
+                </div>
+                {{ end }}
+              {{ else }}
+                <div class="hb-error">PVE API: {{ .Response.Status }}</div>
+              {{ end }}
+
+          - type: dns-stats
+            title: Pi-hole
+            title-url: ${PIHOLE_URL}
+            service: pihole-v6
+            url: ${PIHOLE_URL}
+            password: ${PIHOLE_PASSWORD}
+            hide-top-domains: true
+            hour-format: 24h
+
+  - name: Infrastructure
+    width: wide
+    columns:
+      - size: full
+        widgets:
+          - type: html
+            source: |
+              <section class="hb-page-head">
+                <div class="hb-kicker"><span class="hb-live"></span> deep dive</div>
+                <h1>Infrastructure<span class="hb-accent">.</span></h1>
+                <p>PVE guests, storage pools, backup datastores, and LAN health — everything behind the service directory.</p>
+                <div class="hb-page-links">
+                  <a href="/">← Service directory</a>
+                  <a href="${PVE_URL}" target="_blank" rel="noreferrer">Open Proxmox ↗</a>
+                  <a href="${PBS_URL}" target="_blank" rel="noreferrer">Open PBS ↗</a>
+                </div>
+              </section>
+
+          - type: custom-api
+            title: Proxmox VE
+            title-url: ${PVE_URL}
+            css-class: hb-pve-wide
+            cache: 30s
+            url: ${PVE_URL}/api2/json/nodes
+            allow-insecure: true
+            headers:
+              Accept: application/json
+              Authorization: PVEAPIToken=${PVE_TOKEN}
+            template: |
+              {{ if eq .Response.StatusCode 200 }}
+                {{ range .JSON.Array "data" }}
+                <div class="hb-pve-widget">
+                  <div class="hb-pve-top">
+                    <div class="hb-pve-status">
+                      <span class="hb-status{{ if eq (.String "status") "online" }} hb-status-on{{ else }} hb-status-off{{ end }}"></span>
+                      <span class="hb-pve-node">{{ .String "node" }}</span>
+                    </div>
+                    {{ $uptime := .Int "uptime" }}
+                    {{ $days := div $uptime 86400 }}
+                    {{ $hours := div (mod $uptime 86400) 3600 }}
+                    <span class="hb-pve-uptime">up {{ if ge $days 1 }}{{ $days }}d {{ end }}{{ $hours }}h</span>
+                  </div>
+                  <div class="hb-metric">
+                    <div class="hb-metric-label"><span>CPU</span><strong>{{ mul (.Float "cpu") 100 | toInt }}%</strong></div>
+                    <div class="hb-bar{{ if ge (mul (.Float "cpu") 100 | toInt) 80 }} hb-bar-hot{{ end }}"><span style="--percent: {{ mul (.Float "cpu") 100 | toInt }}"></span></div>
+                    <div class="hb-metric-sub">{{ .Int "maxcpu" }} cores</div>
+                  </div>
+                  <div class="hb-metric">
+                    <div class="hb-metric-label"><span>RAM</span><strong>{{ printf "%.1f" (div (.Float "mem") 1073741824) }} / {{ div (.Float "maxmem") 1073741824 | toInt }} GB</strong></div>
+                    <div class="hb-bar{{ if ge (mul (div (.Float "mem") (.Float "maxmem")) 100 | toInt) 80 }} hb-bar-hot{{ end }}"><span style="--percent: {{ mul (div (.Float "mem") (.Float "maxmem")) 100 | toInt }}"></span></div>
+                  </div>
+                  <div class="hb-metric">
+                    <div class="hb-metric-label"><span>ROOT</span><strong>{{ div (.Float "disk") 1073741824 | toInt }} / {{ div (.Float "maxdisk") 1073741824 | toInt }} GB</strong></div>
+                    <div class="hb-bar{{ if ge (mul (div (.Float "disk") (.Float "maxdisk")) 100 | toInt) 80 }} hb-bar-hot{{ end }}"><span style="--percent: {{ mul (div (.Float "disk") (.Float "maxdisk")) 100 | toInt }}"></span></div>
+                  </div>
+                  <div class="hb-pve-foot">
+                    <span>{{ .Int "maxcpu" }} vCPU</span>
+                    <span>{{ div (.Float "maxmem") 1073741824 | toInt }} GB RAM</span>
+                    <a href="${PVE_URL}" target="_blank" rel="noreferrer">Open ↗</a>
+                  </div>
+                </div>
+                {{ end }}
+              {{ else }}
+                <div class="hb-error">PVE API: {{ .Response.Status }}</div>
+              {{ end }}
+
+          - type: custom-api
+            title: All LXC containers
+            title-url: ${PVE_URL}
+            cache: 30s
+            url: ${PVE_URL}/api2/json/cluster/resources
+            allow-insecure: true
+            headers:
+              Accept: application/json
+              Authorization: PVEAPIToken=${PVE_TOKEN}
+            template: |
+              {{ if eq .Response.StatusCode 200 }}
+                {{ $lxcs := .JSON.Array "data.#(type==\"lxc\")#|#(template==0)#" }}
+                {{ $sorted := sortByFloat "cpu" "desc" $lxcs }}
+                <div class="hb-table">
+                  <div class="hb-table-head">
+                    <span>CONTAINER</span>
+                    <span>STATUS</span>
+                    <span>CPU</span>
+                    <span>RAM</span>
+                    <span>DISK</span>
+                  </div>
+                  {{ range $lxc := $sorted }}
+                  {{ $cpu := mul ($lxc.Float "cpu") 100 | toInt }}
+                  {{ $ram := 0 }}
+                  {{ if gt ($lxc.Float "maxmem") 0.0 }}{{ $ram = mul (div ($lxc.Float "mem") ($lxc.Float "maxmem")) 100 | toInt }}{{ end }}
+                  {{ $disk := 0 }}
+                  {{ if gt ($lxc.Float "maxdisk") 0.0 }}{{ $disk = mul (div ($lxc.Float "disk") ($lxc.Float "maxdisk")) 100 | toInt }}{{ end }}
+                  <div class="hb-table-row">
+                    <span class="hb-table-name"><strong>{{ $lxc.String "name" }}</strong><small>{{ $lxc.Int "vmid" }}</small></span>
+                    <span class="hb-table-status"><span class="hb-status{{ if eq ($lxc.String "status") "running" }} hb-status-on{{ else }} hb-status-off{{ end }}"></span>{{ $lxc.String "status" }}</span>
+                    <span class="hb-table-metric"><div class="hb-bar{{ if ge $cpu 80 }} hb-bar-hot{{ end }}"><span style="--percent: {{ $cpu }}"></span></div><strong>{{ $cpu }}%</strong></span>
+                    <span class="hb-table-metric"><div class="hb-bar{{ if ge $ram 80 }} hb-bar-hot{{ end }}"><span style="--percent: {{ $ram }}"></span></div><strong>{{ $ram }}%</strong></span>
+                    <span class="hb-table-metric"><div class="hb-bar{{ if ge $disk 80 }} hb-bar-hot{{ end }}"><span style="--percent: {{ $disk }}"></span></div><strong>{{ $disk }}%</strong></span>
+                  </div>
+                  {{ end }}
+                </div>
+              {{ else }}
+                <div class="hb-error">PVE API: {{ .Response.Status }}</div>
+              {{ end }}
+
+          - type: custom-api
+            title: PVE storage
+            title-url: ${PVE_URL}
+            cache: 1m
+            url: ${PVE_URL}/api2/json/cluster/resources
+            allow-insecure: true
+            headers:
+              Accept: application/json
+              Authorization: PVEAPIToken=${PVE_TOKEN}
+            template: |
+              {{ if eq .Response.StatusCode 200 }}
+                {{ $storage := .JSON.Array "data.#(type==\"storage\")#" }}
+                {{ $sorted := sortByFloat "disk" "desc" $storage }}
+                <div class="hb-storage-list">
+                  {{ range $store := $sorted }}
+                  {{ if gt ($store.Float "maxdisk") 0.0 }}
+                  {{ $pct := mul (div ($store.Float "disk") ($store.Float "maxdisk")) 100 | toInt }}
+                  <div class="hb-storage">
+                    <div class="hb-storage-head">
+                      <span><strong>{{ $store.String "storage" }}</strong><small>{{ $store.String "node" }}</small></span>
+                      <span>{{ printf "%.1f" (div ($store.Float "disk") 1073741824) }} / {{ printf "%.1f" (div ($store.Float "maxdisk") 1073741824) }} GB</span>
+                    </div>
+                    <div class="hb-bar{{ if ge $pct 80 }} hb-bar-hot{{ end }}"><span style="--percent: {{ $pct }}"></span></div>
+                  </div>
+                  {{ end }}
+                  {{ end }}
+                </div>
+              {{ else }}
+                <div class="hb-error">PVE API: {{ .Response.Status }}</div>
+              {{ end }}
+
+          - type: custom-api
+            title: Backups
+            title-url: ${PBS_URL}
+            cache: 5m
+            url: ${PBS_URL}/api2/json/status/datastore-usage
+            allow-insecure: true
+            headers:
+              Accept: application/json
+              Authorization: PBSAPIToken=${PBS_TOKEN}
+            template: |
+              {{ if eq .Response.StatusCode 200 }}
+                <div class="hb-storage-list">
+                  {{ range .JSON.Array "data" }}
+                  {{ $pct := 0 }}
+                  {{ if gt (.Float "total") 0.0 }}{{ $pct = mul (div (.Float "used") (.Float "total")) 100 | toInt }}{{ end }}
+                  <div class="hb-storage">
+                    <div class="hb-storage-head">
+                      <span><strong>{{ .String "store" }}</strong><small>PBS datastore</small></span>
+                      <span>{{ printf "%.1f" (div (.Float "used") 1073741824) }} / {{ printf "%.1f" (div (.Float "total") 1073741824) }} GB</span>
+                    </div>
+                    <div class="hb-bar{{ if ge $pct 80 }} hb-bar-hot{{ end }}"><span style="--percent: {{ $pct }}"></span></div>
+                  </div>
+                  {{ end }}
+                </div>
+              {{ else }}
+                <div class="hb-error">PBS API: {{ .Response.Status }}</div>
+              {{ end }}
+
+      - size: small
+        widgets:
+          - type: monitor
+            title: LAN health
+            cache: 1m
+            sites:
+              - title: Proxmox VE
+                url: ${PVE_URL}
+                icon: si:proxmox
+                allow-insecure: true
+                alt-status-codes: [401, 403]
+              - title: Proxmox Backup
+                url: ${PBS_URL}
+                icon: mdi:backup-restore
+                allow-insecure: true
+                alt-status-codes: [401, 403]
+              - title: Pi-hole
+                url: ${PIHOLE_URL}
+                icon: si:pihole
+              - title: Nginx Proxy Manager
+                url: http://ngin.x/
+                icon: si:nginxproxymanager
+              - title: BookStack
+                url: http://book.stack/
+                icon: si:bookstack
+              - title: Change Detection
+                url: http://change.detection/
+                icon: si:changedetection
+              - title: Credit Card Points
+                url: http://192.168.0.35:3000
+                icon: mdi:credit-card-outline
+              - title: Strava Stats
+                url: http://strava.stats/
+                icon: si:strava
+
+          - type: dns-stats
+            title: Pi-hole
+            title-url: ${PIHOLE_URL}
+            service: pihole-v6
+            url: ${PIHOLE_URL}
+            password: ${PIHOLE_PASSWORD}
+            hour-format: 24h
+
+          # Optional: recent changes from Change Detection.
+          # Add CHANGE_DETECTION_URL and CHANGE_DETECTION_TOKEN to .env,
+          # then uncomment and replace the placeholders below.
+          # - type: change-detection
+          #   instance-url: <change-detection-url>
+          #   token: <change-detection-api-token>
+          #   limit: 6
+          #   collapse-after: 3

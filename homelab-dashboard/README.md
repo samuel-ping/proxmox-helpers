@@ -1,6 +1,6 @@
 # homelab dashboard
 
-A green-themed [Glance](https://github.com/glanceapp/glance) dashboard for
+A Camouflage-themed [Glance](https://github.com/glanceapp/glance) dashboard for
 `home.samuelp.ing`. It replaces the old Homepage setup with a service directory
 that separates public apps from LAN-only tools, keeps every address for a
 service together, and pulls live Proxmox VE metrics.
@@ -42,7 +42,6 @@ homelab-dashboard/
 │   └── assets/
 │       ├── custom.css
 │       ├── favicon.svg
-│       ├── grain.svg
 │       └── services.json
 └── docs/
     ├── preview-home.png
@@ -186,7 +185,7 @@ array. Each service looks like this:
 Optional fields:
 
 - `featured: true` — gives the card a stronger accent border, a lighter
-  green-650 background, and a slim left accent.
+  widget background, and a slim left accent.
 - `badge: "HOST"` — adds a small label to the card (`HOST`, `BACKUP`, `DNS`,
   etc.).
 
@@ -194,9 +193,9 @@ Optional fields:
 
 Add more objects to `addresses`. The `kind` controls the chip colour:
 
-- `public` — pale green, for a public domain
-- `lan` — warm sand, for local DNS such as `pi.hole`
-- `ip` — muted green, for a raw IP and port
+- `public` — pale sage, for a public domain
+- `lan` — darker sage, for local DNS such as `pi.hole`
+- `ip` — blue-gray, for a raw IP and port
 
 Example with a public URL and a LAN alias:
 
@@ -245,27 +244,34 @@ The theme is defined in two places:
 - `config/assets/custom.css` — the full visual layer (hero, cards, bars,
   spacing, responsive rules).
 
-The palette is based on samuelp.ing's dark mode, with warm sand, amber, and
-coral accents so it does not read as a single flat green. Useful CSS variables
-at the top of `custom.css`:
+The palette is the documented Glance **Camouflage** theme:
 
-```css
---hb-bg: #1e302d;             /* darker green-800 — page canvas */
---hb-surface: #28413d;        /* green-700 — cards and widgets */
---hb-surface-hover: #2e4b46;  /* green-650 — hover and PVE shortcut */
---hb-text: #eee7da;           /* beige-200 — body text */
---hb-muted: #aec8ac;          /* green-200 — secondary text */
---hb-accent: #c8e6c9;         /* green-100 — public */
---hb-accent-2: #e3d5b9;       /* warm sand — LAN */
---hb-teal: #8fb5b0;           /* muted teal — IP and storage bars */
---hb-warn: #e0b07a;           /* amber — hot values */
---hb-danger: #d98f76;         /* coral — errors */
---hb-badge: #577a5d;          /* green-400 — filled tags */
+```yaml
+theme:
+  background-color: 186 21 20
+  primary-color: 97 13 80
+  contrast-multiplier: 1.2
 ```
 
-The palette is deliberately flat: no colour gradients, only solid surfaces,
-green-300 borders, a fine paper grain (`assets/grain.svg`), filled green tags,
-and warm amber `HOT` badges.
+The native widgets use those values directly. The custom cards use matching
+derived shades, exposed as CSS variables at the top of `custom.css`:
+
+```css
+--hb-bg: #283c3e;             /* Camouflage background */
+--hb-surface: #2a3f41;        /* derived widget background */
+--hb-surface-hover: #30474a;  /* hover and PVE shortcut */
+--hb-text: #e0eaeb;           /* primary text */
+--hb-muted: #a1bfc2;          /* secondary text */
+--hb-accent: #cad3c5;         /* Camouflage primary — public */
+--hb-accent-2: #a3b19a;       /* darker primary — LAN */
+--hb-teal: #8fb0b3;           /* blue-gray — IP and storage bars */
+--hb-warn: #e87d7d;           /* negative red — hot values */
+--hb-danger: #e87d7d;         /* negative red — errors */
+```
+
+The palette is deliberately flat: no colour gradients or textures, only solid
+surfaces, blue-gray borders, translucent primary-tinted tags, and red `HOT`
+badges.
 
 The `HOT` threshold for LXC metrics is 80%. It appears in the `ge ... 80`
 checks throughout `glance.yml` (LXC bars, the LXC table, PVE node metrics,

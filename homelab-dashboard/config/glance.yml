@@ -14,12 +14,9 @@ server:
 #       password-hash: <generated-password-hash>
 
 theme:
-  background-color: 170 23 15
-  primary-color: 122 37 84
-  positive-color: 122 37 84
-  negative-color: 32 62 68
-  contrast-multiplier: 1.05
-  text-saturation-multiplier: 0.65
+  background-color: 186 21 20
+  primary-color: 97 13 80
+  contrast-multiplier: 1.2
   custom-css-file: /assets/custom.css
   disable-picker: true
 
@@ -27,7 +24,7 @@ branding:
   logo-text: "sp"
   app-name: "homelab · samuelp.ing"
   favicon-url: /assets/favicon.svg
-  app-background-color: "#1e302d"
+  app-background-color: "#283c3e"
   custom-footer: |
     <div class="hb-footer">
       <span>samuelp.ing <span class="hb-footer-slash">/</span> homelab</span>

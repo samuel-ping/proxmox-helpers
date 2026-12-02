@@ -1,38 +1,42 @@
 /* ============================================================
-   samuelp.ing / homelab — green theme for Glance
+   samuelp.ing / homelab — Glance Camouflage theme
    ============================================================ */
 
 :root {
   /*
-    Based on samuelp.ing's dark mode: a dark teal canvas, green-700 cards,
-    beige text, and a cooler green accent. Two warm accents (sand for LAN,
-    amber for hot values) and a coral error colour keep it from reading as
-    one flat green.
+    The documented Glance "Camouflage" theme:
+      background-color: 186 21 20
+      primary-color: 97 13 80
+      contrast-multiplier: 1.2
+
+    Glance derives the widget, separator, and text shades from those values;
+    the custom dashboard below uses the same palette so its cards and bars
+    match the native widgets.
   */
-  --hb-bg: #1e302d;
-  --hb-bg-2: #28413d;
-  --hb-surface: #28413d;
-  --hb-surface-2: #28413d;
-  --hb-surface-hover: #2e4b46;
-  --hb-bg-rgb: 30, 48, 45;
-  --hb-border-rgb: 134, 171, 138;
-  --hb-accent-rgb: 200, 230, 201;
-  --hb-accent-2-rgb: 227, 213, 185;
-  --hb-teal-rgb: 143, 181, 176;
-  --hb-warn-rgb: 224, 176, 122;
-  --hb-danger-rgb: 217, 143, 118;
-  --hb-border: rgba(var(--hb-border-rgb), 0.18);
-  --hb-border-strong: rgba(var(--hb-border-rgb), 0.38);
-  --hb-text: #eee7da;
-  --hb-muted: #aec8ac;
-  --hb-dim: #86ab8a;
-  --hb-accent: #c8e6c9;
-  --hb-accent-2: #e3d5b9;
-  --hb-teal: #8fb5b0;
-  --hb-warn: #e0b07a;
-  --hb-danger: #d98f76;
-  --hb-badge: #577a5d;
-  --hb-badge-text: #fff8eb;
+  --hb-bg: #283c3e;
+  --hb-bg-2: #2a3f41;
+  --hb-surface: #2a3f41;
+  --hb-surface-2: #2a3f41;
+  --hb-surface-hover: #30474a;
+  --hb-bg-rgb: 40, 60, 62;
+  --hb-border-rgb: 85, 125, 130;
+  --hb-accent-rgb: 202, 211, 197;
+  --hb-accent-2-rgb: 163, 177, 154;
+  --hb-teal-rgb: 143, 176, 179;
+  --hb-warn-rgb: 232, 125, 125;
+  --hb-danger-rgb: 232, 125, 125;
+  --hb-border: rgba(var(--hb-border-rgb), 0.22);
+  --hb-border-strong: rgba(var(--hb-accent-rgb), 0.35);
+  --hb-text: #e0eaeb;
+  --hb-muted: #a1bfc2;
+  --hb-dim: #6f969a;
+  --hb-accent: #cad3c5;
+  --hb-accent-2: #a3b19a;
+  --hb-teal: #8fb0b3;
+  --hb-warn: #e87d7d;
+  --hb-danger: #e87d7d;
+  --hb-badge: rgba(var(--hb-accent-rgb), 0.12);
+  --hb-badge-text: var(--hb-accent);
   --hb-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
     Arial, sans-serif;
   --hb-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
@@ -45,19 +49,7 @@ body {
   background-color: var(--hb-bg);
 }
 
-/* Fine paper-like grain instead of a glowing grid. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image: url("/assets/grain.svg");
-  background-size: 160px 160px;
-}
-
-/* Keep Glance content above the background grid. */
+/* Keep Glance content above the page background. */
 #page_wrapper,
 #inner_wrapper,
 #page_content,
